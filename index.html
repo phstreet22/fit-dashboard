@@ -381,6 +381,7 @@ h1, h2, h3, h4, p { margin: 0; }
 
 /* Stat cards */
 .stat { display: flex; flex-direction: column; gap: 6px; }
+@media (min-width: 1281px) { .stat-wide { grid-column: span 6; } }
 .stat-icon {
   width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; margin-bottom: 8px;
   background: rgba(124,108,255,.14); color: #a99eff;
@@ -433,6 +434,16 @@ h1, h2, h3, h4, p { margin: 0; }
     var(--card);
 }
 .motivation blockquote { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -.01em; line-height: 1.35; }
+.quote-card blockquote { font-size: clamp(20px, 2.4vw, 26px); }
+/* Woche + Nächstes Training in einer Kachel */
+.week-combo { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 26px; align-items: start; }
+.week-combo-next { border-left: 1px solid var(--border); padding-left: 26px; display: flex; flex-direction: column; }
+.combo-label { display: flex; align-items: center; gap: 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+.combo-label .i { color: var(--primary-2); }
+@media (max-width: 1060px) {
+  .week-combo { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .week-combo-next { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); padding-top: 18px; }
+}
 .status-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .tone-success .card-title .i { color: var(--success); }
 .tone-warning .card-title .i { color: var(--warning); }
@@ -1674,27 +1685,43 @@ function globalStats() {
   };
 }
 
-function motivation(g) {
-  const t = todayDay();
-  const quotes = [
-    'Du musst nicht perfekt sein. Nur beständig.',
-    'Stärke entsteht nicht im Training, sondern in der Erholung danach.',
-    'Kleine Schritte, oft wiederholt, bringen dich bis zu den Giglachseen.',
-    'Gehpausen sind kein Schummeln – sie sind Teil der Methode.',
-    'Jede Einheit zählt. Auch die kurze.',
-    'Entscheidend ist der Trend über einen Monat, nicht die Waage von heute.',
-    'Fortschritt ist leise. Bleib dran, er wird spürbar.'
-  ];
-  const quote = quotes[Math.abs(diffDays(PLAN_START, TODAY)) % quotes.length];
-  if (!PLAN.length) return { title: 'Kein Plan geladen', text: 'Füge deinen Trainingsplan im Code ein.', tone: 'info', quote };
-  if (planNotStarted()) return { title: 'Bereit für den Start', text: `Dein Plan startet am ${fmtDate(PLAN_BEGIN, { day: 'numeric', month: 'long' })}. Nimm dir Zeit, dich in Ruhe darauf einzustellen!`, tone: 'info', quote };
-  if (planEnded()) return { title: 'Plan abgeschlossen', text: `Du hast ${pct(g.planProgress)} % des Plans absolviert. Zeit für neue Ziele!`, tone: 'success', quote };
-  if (t && isWorkout(t) && isDayDone(t)) return { title: 'Heute erledigt', text: 'Starke Leistung! Das heutige Training ist abgehakt. Jetzt zählen Schlaf und Ernährung.', tone: 'success', quote };
-  if (g.streak >= 5) return { title: `${g.streak} Workouts in Folge`, text: 'Du bist voll im Flow. Genau diese Beständigkeit macht den Unterschied.', tone: 'success', quote };
-  if (g.lastMissed) return { title: 'Zurück in den Rhythmus', text: 'Ein verpasstes Training ist kein Rückschritt. Entscheidend ist das nächste.', tone: 'warning', quote };
-  if (g.consistency !== null && g.consistency >= 0.85) return { title: 'Top-Konsistenz', text: `Du hast ${pct(g.consistency)} % deiner geplanten Trainings absolviert. Weiter so!`, tone: 'success', quote };
-  if (t && isWorkout(t)) return { title: 'Heute zählt', text: `${t.name} steht an. Starte mit vollem Fokus.`, tone: 'info', quote };
-  return { title: 'Erholung ist Training', text: 'Regeneration ist der Moment, in dem du stärker wirst.', tone: 'info', quote };
+// Spruch des Tages: wechselt jeden Tag um Mitternacht, gleicher Tag = gleicher Spruch
+const QUOTES = [
+  'Du musst nicht perfekt sein. Nur beständig.',
+  'Stärke entsteht nicht im Training, sondern in der Erholung danach.',
+  'Kleine Schritte, oft wiederholt, bringen dich bis zu den Giglachseen.',
+  'Gehpausen sind kein Schummeln – sie sind Teil der Methode.',
+  'Jede Einheit zählt. Auch die kurze.',
+  'Entscheidend ist der Trend über einen Monat, nicht die Waage von heute.',
+  'Fortschritt ist leise. Bleib dran, er wird spürbar.',
+  'Der schwerste Schritt ist der aus der Haustür. Der Rest geht fast von allein.',
+  'Heute ein bisschen besser als gestern – das reicht völlig.',
+  'Dein Körper kann mehr, als du ihm heute zutraust.',
+  'Langsam ist auch eine Geschwindigkeit.',
+  'Wer regelmäßig kommt, gewinnt – nicht wer am härtesten trainiert.',
+  'Jede Wiederholung ist ein kleines Versprechen an dich selbst.',
+  'Nicht jeder Tag muss ein Rekord sein. Hauptsache, du warst da.',
+  'Kraft im Alltag ist das schönste Trainingsziel.',
+  'Bewegung ist die beste Medizin, die nichts kostet.',
+  'Ein verpasster Tag ist kein Rückschritt. Das nächste Training zählt.',
+  'Plaudertempo ist kein Schneckentempo – es ist dein Tempo.',
+  'Wer auf den Berg will, fängt im Tal an.',
+  'Gute Haltung beginnt mit einem starken Rücken.',
+  'Freu dich über das, was heute schon leichter geht als vor einem Monat.',
+  'Du trainierst nicht für die Waage, sondern für dein Leben.',
+  'Disziplin ist, sich daran zu erinnern, was man wirklich will.',
+  'Ruhetage gehören zum Plan – genieß sie ohne schlechtes Gewissen.',
+  'Ein bisschen Bewegung ist unendlich viel mehr als keine.',
+  'Mit jedem Kilometer wächst das Vertrauen in die eigenen Beine.',
+  'Gesund werden ist ein Marathon, kein Sprint.',
+  'Heute gesät, morgen geerntet – so funktioniert Training.',
+  'Du bist stärker, als du denkst – und jede Woche ein Stück mehr.',
+  'Lächeln beim Training ist erlaubt. Sogar erwünscht.',
+  'Die beste Trainingseinheit ist die, die du wirklich machst.'
+];
+function dailyQuote() {
+  const day = Math.floor(Date.UTC(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate()) / 864e5);
+  return QUOTES[((day % QUOTES.length) + QUOTES.length) % QUOTES.length];
 }
 
 
@@ -1898,7 +1925,7 @@ function viewDashboard() {
   if (!PLAN.length) return `<div class="grid">${emptyState('calendar', 'Noch kein Trainingsplan', 'Füge deinen Plan im Bereich „TRAININGSPLAN HIER EINFÜGEN“ ein.')}</div>`;
   const g = globalStats();
   const wi = currentWeekIndex(), w = PLAN[wi], ws = weekStats(w);
-  const t = todayDay(), next = nextWorkout(), m = motivation(g);
+  const t = todayDay(), next = nextWorkout(), quote = dailyQuote();
 
   return `<div class="grid">
     ${heroToday(t, w, wi)}
@@ -1909,32 +1936,20 @@ function viewDashboard() {
       <p>${g.doneTraining} von ${g.totalTraining} Trainingseinheiten absolviert</p>
     </section>
 
-    <section class="card stat span-3 lift">
+    <section class="card stat span-3 stat-wide lift">
       <div class="stat-icon">${icon('dumbbell')}</div>
       <div class="stat-label">Absolvierte Workouts</div>
       <div class="stat-value">${count(g.workoutsDone)}<small>/ ${g.totalWorkouts}</small></div>
       <div class="stat-foot"><span class="up">+${ws.workoutsDone}</span> diese Woche</div>
     </section>
-    <section class="card stat span-3 lift">
-      <div class="stat-icon warm">${icon('flame')}</div>
-      <div class="stat-label">Trainingsserie</div>
-      <div class="stat-value">${count(g.streak)}<small>${g.streak === 1 ? 'Workout' : 'Workouts'}</small></div>
-      <div class="stat-foot">Beste Serie: <strong>${g.best}</strong></div>
-    </section>
-    <section class="card stat span-3 lift">
+    <section class="card stat span-3 stat-wide lift">
       <div class="stat-icon green">${icon('target')}</div>
       <div class="stat-label">Konsistenz</div>
       <div class="stat-value">${g.consistency === null ? '–' : count(pct(g.consistency), 0, '%')}</div>
       <div class="stat-foot">${g.dueCount ? `${g.dueCount - g.missed} von ${g.dueCount} fälligen Trainings` : 'Noch keine fälligen Trainings'}</div>
     </section>
-    <section class="card stat span-3 lift">
-      <div class="stat-icon cyan">${icon('layers')}</div>
-      <div class="stat-label">Sätze diese Woche</div>
-      <div class="stat-value">${count(ws.sets)}<small>/ ${ws.plannedSets}</small></div>
-      <div class="stat-foot">Gesamt: ${num(g.sets, 0)} Sätze</div>
-    </section>
 
-    <section class="card span-8">
+    <section class="card span-12 week-combo-card">
       <div class="card-head">
         <div>
           <div class="card-title">${icon('calendar')} Woche ${wi + 1} · ${esc(w.title || '')}</div>
@@ -1942,44 +1957,33 @@ function viewDashboard() {
         </div>
         <button class="btn btn-ghost" data-action="goto-week" data-week="${wi}">Woche öffnen ${icon('right', 'i-sm')}</button>
       </div>
-      <div class="week-strip">${w.days.map(d => weekStripDay(d)).join('')}</div>
-      <div class="progress-line" style="margin-top:20px">
-        <span>Wochenfortschritt</span>${bar(ws.progress, 'success')}<strong>${pct(ws.progress)}%</strong>
+      <div class="week-combo">
+        <div class="week-combo-main">
+          <div class="week-strip">${w.days.map(d => weekStripDay(d)).join('')}</div>
+          <div class="progress-line" style="margin-top:20px">
+            <span>Wochenfortschritt</span>${bar(ws.progress, 'success')}<strong>${pct(ws.progress)}%</strong>
+          </div>
+        </div>
+        <div class="week-combo-next">
+          <div class="combo-label">${icon('flag', 'i-sm')} Nächstes Training</div>
+          ${next ? `
+            <span class="next-when">${icon('clock', 'i-sm')} ${relDay(next.date)} · ${fmtDate(next.date, { weekday: 'short', day: '2-digit', month: '2-digit' })}</span>
+            <div class="next-title">${esc(next.name)}</div>
+            <div class="card-sub">${esc(next.focus || '')}</div>
+            <ul class="mini-list">
+              ${(() => { const list = next.exercises.filter(ex => ex.name !== 'Aufwärmen' && !/^(Einlaufen|Auslaufen)/.test(ex.name)); return list.slice(0, 3).map(ex => `<li><span>${esc(ex.name)}</span><span>${esc(fmtAmount(ex))}${showsLoad(ex) && ex.weight ? ' · ' + num(ex.weight, 2) + ' kg' : ''}</span></li>`).join('')
+                + (list.length > 3 ? `<li><span class="muted">+ ${list.length - 3} weitere Übungen</span><span></span></li>` : ''); })()}
+            </ul>
+            <button class="btn btn-ghost btn-block" data-action="open-day" data-day="${next.id}">Details ansehen</button>`
+          : `<div class="empty" style="padding:20px 0"><div class="empty-icon">${icon('trophy')}</div><h3>Alles geschafft</h3><p>Keine weiteren Workouts im Plan.</p></div>`}
+        </div>
       </div>
     </section>
 
-    <section class="card span-4 lift">
-      <div class="card-head"><div class="card-title">${icon('flag')} Nächstes Training</div></div>
-      ${next ? `
-        <span class="next-when">${icon('clock', 'i-sm')} ${relDay(next.date)} · ${fmtDate(next.date, { weekday: 'short', day: '2-digit', month: '2-digit' })}</span>
-        <div class="next-title">${esc(next.name)}</div>
-        <div class="card-sub">${esc(next.focus || '')}</div>
-        <ul class="mini-list">
-          ${(() => { const list = next.exercises.filter(ex => ex.name !== 'Aufwärmen' && !/^(Einlaufen|Auslaufen)/.test(ex.name)); return list.slice(0, 3).map(ex => `<li><span>${esc(ex.name)}</span><span>${esc(fmtAmount(ex))}${showsLoad(ex) && ex.weight ? ' · ' + num(ex.weight, 2) + ' kg' : ''}</span></li>`).join('')
-            + (list.length > 3 ? `<li><span class="muted">+ ${list.length - 3} weitere Übungen</span><span></span></li>` : ''); })()}
-        </ul>
-        <button class="btn btn-ghost btn-block" data-action="open-day" data-day="${next.id}">Details ansehen</button>`
-      : `<div class="empty" style="padding:20px 0"><div class="empty-icon">${icon('trophy')}</div><h3>Alles geschafft</h3><p>Keine weiteren Workouts im Plan.</p></div>`}
-    </section>
-
-    <section class="card span-6">
-      <div class="card-head">
-        <div><div class="card-title">${icon('chart')} Workouts pro Woche</div><div class="card-sub">Erledigte Pflicht-Trainings vs. geplant</div></div>
-        <button class="btn btn-ghost" data-route="progress">Fortschritt ${icon('right', 'i-sm')}</button>
-      </div>
-      ${barChart(PLAN.map((wk, i) => { const s = weekStats(wk); return { label: `W${i + 1}`, value: s.done, max: s.training, highlight: i === wi }; }), { height: 200 })}
-    </section>
-
-    <section class="card span-6 motivation tone-${m.tone}">
-      <div class="card-head"><div class="card-title">${icon(m.tone === 'success' ? 'award' : m.tone === 'warning' ? 'activity' : 'sparkles')} ${esc(m.title)}</div></div>
-      <blockquote>„${esc(m.quote)}“</blockquote>
-      <p class="text-2" style="margin-top:14px">${esc(m.text)}</p>
-      <div class="status-row">
-        ${w.phase ? `<span class="badge s-today">${icon('layers')}Phase: ${esc(w.phase)}</span>` : ''}
-        <span class="badge ${g.consistency === null || g.consistency >= 0.85 ? 's-done' : g.consistency >= 0.65 ? 's-progress' : 's-missed'}">${icon('target')}${g.consistency === null ? 'Plan startet' : g.consistency >= 0.85 ? 'Voll im Plan' : g.consistency >= 0.65 ? 'Im Plan' : 'Hinter Plan'}</span>
-        <span class="badge s-upcoming">${icon('calendar')}${PLAN.length} Wochen Plan</span>
-        ${g.missed ? `<span class="badge s-missed">${g.missed} verpasst</span>` : ''}
-      </div>
+    <section class="card span-12 motivation quote-card">
+      <div class="card-head"><div class="card-title">${icon('sparkles')} Spruch des Tages</div><span class="card-sub">${fmtDate(TODAY, { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>
+      <blockquote>„${esc(quote)}“</blockquote>
+      <p class="card-sub" style="margin-top:14px">Morgen wartet ein neuer Spruch auf dich.</p>
     </section>
 
     <section class="card span-6">

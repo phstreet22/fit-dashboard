@@ -838,7 +838,7 @@ select option { background: var(--surface-2); }
 .rule-list li { padding-left: 14px; position: relative; }
 .rule-list li::before { content: ""; position: absolute; left: 0; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: var(--primary-2); }
 .rule-list strong { color: var(--text); }
-.measure-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.measure-grid { display: grid; grid-template-columns: minmax(0, 280px); gap: 12px; }
 .unit-input { position: relative; }
 .unit-input input { padding-right: 40px; }
 .unit-input em { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 12.5px; color: var(--muted); pointer-events: none; }
@@ -940,8 +940,7 @@ button, a, .hm-cell { -webkit-tap-highlight-color: transparent; }
   .input, .field input, .field select, textarea.input, .wbox input { font-size: 16px; }
   .card-head { flex-wrap: wrap; }
   .card-head > .btn { padding: 9px 14px; font-size: 13.5px; }
-  .measure-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .measure-grid .field:first-child { grid-column: 1 / -1; }
+  .measure-grid { grid-template-columns: minmax(0, 1fr); }
   .select-ex, .select-week { width: 100%; }
   .heatmap { min-width: 620px; }
   .week-head > div:first-child { min-width: 0; }
@@ -1474,7 +1473,7 @@ function freshState() {
     days: {},        // { [dayId]: { completed, completedAt } }
     exercises: {},   // { [exId]:  { done, setsDone } }
     settings: { sound: true, weights: {} },   // weights: { [Übungsname]: { weight, bodyweight } }
-    measure: {},     // { [Wochenindex]: { weight, waist, hip } }
+    measure: {},     // { [Wochenindex]: { weight } } (ältere Einträge können noch waist/hip enthalten)
     tests: {},       // { [Testwoche]: { chair, floor, plank, run, goblet } }
     meta: {}
   };
@@ -2253,19 +2252,10 @@ function viewProgress() {
     ${measureCard()}
     ${testsCard()}
 
-    <section class="card span-6">
+    <section class="card span-12">
       <div class="card-head"><div><div class="card-title">${icon('dumbbell')} Absolvierte Workouts</div><div class="card-sub">Pflicht-Trainings pro Woche</div></div>
       <div class="chart-legend"><span><i style="background:var(--grad-primary)"></i>Erledigt</span><span><i style="background:rgba(255,255,255,.1)"></i>Geplant</span></div></div>
       ${barChart(weeks.map((s, i) => ({ label: labels[i], value: s.done, max: s.training, highlight: i === wi })))}
-    </section>
-
-    <section class="card span-6">
-      <div class="card-head"><div><div class="card-title">${icon('layers')} Absolvierte Sätze</div><div class="card-sub">Pro Woche · gesamt ${num(g.sets, 0)} Sätze</div></div>
-      <div class="chart-legend"><span><i style="background:#2fe39a"></i>Ist</span><span><i style="background:#7c6cff;opacity:.6"></i>Plan</span></div></div>
-      ${lineChart(labels, [
-        { name: 'Plan', values: weeks.map(s => s.plannedSets || null), color: '#7c6cff', dashed: true },
-        { name: 'Ist', values: weeks.map((s, i) => (i <= wi || s.sets) ? s.sets : null), color: '#2fe39a', area: 'areaSuccess' }
-      ], { fmt: v => num(v, 0), zero: true, highlight: wi })}
     </section>
 
     <section class="card span-8">
@@ -2326,14 +2316,14 @@ function measureCard() {
     <div class="unit-input"><input class="input" type="text" inputmode="decimal" autocomplete="off" value="${m[k] != null ? num(m[k], 1) : ''}" data-m="${k}" data-week="${wi}" placeholder="–"><em>${unit}</em></div></label>`;
   return `<section class="card span-12">
     <div class="card-head">
-      <div><div class="card-title">${icon('activity')} Körpergewicht & Umfang</div>
-      <div class="card-sub">Gewicht jede Woche am gleichen Tag, morgens nach dem Aufstehen. Bauch (Nabelhöhe) und Hüfte einmal im Monat.</div></div>
+      <div><div class="card-title">${icon('activity')} Körpergewicht</div>
+      <div class="card-sub">Jede Woche am gleichen Tag wiegen, morgens nach dem Aufstehen.</div></div>
       <select class="input select-week" id="measureWeek" aria-label="Woche wählen">
         ${PLAN.map((w, i) => `<option value="${i}" ${i === wi ? 'selected' : ''}>Woche ${i + 1} · ${fmtDate(w.days[0]?.date || addDays(PLAN_START, i * 7))}</option>`).join('')}
       </select>
     </div>
     <div class="measure-grid">
-      ${field('weight', 'Gewicht', 'kg')}${field('waist', 'Bauchumfang', 'cm')}${field('hip', 'Hüftumfang', 'cm')}
+      ${field('weight', 'Gewicht', 'kg')}
     </div>
     <div id="weightChart" style="margin-top:18px">${weightChart()}</div>
     <p class="card-sub" style="margin-top:10px">Realistisch sind etwa 0,4 kg pro Woche. Die Waage schwankt – entscheidend ist der Trend über einen Monat.</p>

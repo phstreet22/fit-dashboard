@@ -2896,7 +2896,7 @@ function barChart(items, { height = 220, fmt = v => num(v) } = {}) {
     const cx = px + slot * i + slot / 2, x = cx - bw / 2;
     if (it.max) { const h = ih * it.max / max; s += `<rect class="bar-bg" x="${x}" y="${pt + ih - h}" width="${bw}" height="${h}" rx="${Math.min(8, h / 2)}"/>`; }
     const h = ih * it.value / max;
-    if (h > 0) s += `<rect class="bar-fg" x="${x}" y="${pt + ih - h}" width="${bw}" height="${h}" rx="${Math.min(8, h / 2)}" fill="url(#${it.grad || 'gradPrimaryV'})" style="animation-delay:${i * 50}ms"><title>${esc(it.label)}: ${fmt(it.value)}${it.max ? ' / ' + fmt(it.max) : ''}</title></rect>`;
+    if (h > 0) s += `<rect class="bar-fg" x="${x}" y="${pt + ih - h}" width="${bw}" height="${h}" rx="${Math.min(8, h / 2)}" fill="url(#${it.grad || 'gradPrimaryV'})" style="animation-delay:${i * 50}ms"><title>${esc(it.tip || it.label)}: ${fmt(it.value)}${it.max ? ' / ' + fmt(it.max) : ''}</title></rect>`;
     if (it.value > 0) s += `<text class="bar-val" x="${cx}" y="${pt + ih - h - 8}">${fmt(it.value)}</text>`;
     const hi = items.findIndex(x => x.highlight);
     if (showAxisLabel(i, n, hi)) s += `<text class="axis-label ${it.highlight ? 'hl' : ''}" x="${cx}" y="${H - 8}">${esc(n > 14 ? axisText(it.label) : it.label)}</text>`;
@@ -3046,6 +3046,44 @@ function habitStats(h) {
   return { streak, days, done };
 }
 
+// Anteil erledigter Tage pro Woche (0–1, null = noch nichts zu werten), älteste Woche zuerst
+function habitWeeks(habits, weeks = 12) {
+  const starts = habits.map(h => ({ id: h.id, start: habitStart(h) }));
+  return Array.from({ length: weeks }, (_, i) => {
+    const mon = addDays(mondayOf(TODAY), -7 * (weeks - 1 - i));
+    let possible = 0, done = 0;
+    for (let k = 0; k < 7; k++) {
+      const d = addDays(mon, k);
+      if (cmpDay(d, TODAY) > 0) break;
+      for (const h of starts) {
+        if (cmpDay(d, h.start) < 0) continue;
+        const ok = habitDone(d, h.id);
+        if (!ok && cmpDay(d, TODAY) === 0) continue;   // heute zählt erst, wenn abgehakt
+        possible++; if (ok) done++;
+      }
+    }
+    return { mon, rate: possible ? done / possible : null };
+  });
+}
+function habitWeeksCard(list) {
+  const sel = list.some(h => h.id === ui.habitSel) ? ui.habitSel : 'all';
+  const all = habitWeeks(sel === 'all' ? list : list.filter(h => h.id === sel));
+  // erst ab der ersten Woche mit Einträgen zeigen, aber mindestens 6 Wochen breit
+  const first = all.findIndex(w => w.rate !== null);
+  const weeks = all.slice(Math.min(first < 0 ? all.length : first, all.length - 6));
+  const now = all[all.length - 1].rate, prev = all[all.length - 2].rate;
+  const sub = [now === null ? 'Diese Woche noch kein Eintrag' : `Diese Woche bisher ${pct(now)} %`, prev === null ? '' : `letzte Woche ${pct(prev)} %`].filter(Boolean).join(' · ');
+  return `<section class="card span-12">
+    <div class="card-head"><div><div class="card-title">${icon('chart')} Verlauf pro Woche</div><div class="card-sub">${sub}</div></div>
+    ${list.length > 1 ? `<select class="input select-ex" id="habitSel" aria-label="Gewohnheit wählen"><option value="all">Alle Gewohnheiten</option>${list.map(h => `<option value="${h.id}" ${h.id === sel ? 'selected' : ''}>${esc(h.name)}</option>`).join('')}</select>` : ''}</div>
+    ${barChart(weeks.map((w, i) => ({
+      label: (weeks.length - 1 - i) % 2 === 0 ? fmtDate(w.mon) : '', tip: `Woche ab ${fmtDate(w.mon)}`,
+      value: pct(w.rate), max: w.rate === null ? 0 : 100, highlight: i === weeks.length - 1
+    })), { height: 210, fmt: v => v + '%' })}
+    <p class="card-sub" style="margin-top:10px">So viel hast du von deinen Gewohnheiten geschafft. Das Datum ist der Montag der Woche.</p>
+  </section>`;
+}
+
 function habitAddCard(first) {
   const have = new Set(activeHabits().map(h => h.name.toLowerCase()));
   const ideas = HABIT_IDEAS.filter(n => !have.has(n.toLowerCase()));
@@ -3113,7 +3151,8 @@ function viewHabits() {
     ${ui.habitEdit ? habitAddCard(false) : `<section class="card span-12">
       <div class="card-head"><div><div class="card-title">${icon('calendar')} Letzte 4 Wochen</div><div class="card-sub">Jedes Kästchen ist ein Tag. Der heutige zählt erst, wenn du ihn abhakst.</div></div></div>
       <div class="habit-hists">${history}</div>
-    </section>`}
+    </section>
+    ${habitWeeksCard(list)}`}
   </div>`;
 }
 
@@ -4208,6 +4247,7 @@ document.addEventListener('change', e => {
     if (h && v) { h.name = v; save(); } else if (h) t.value = h.name;
     return;
   }
+  if (t.id === 'habitSel') { ui.habitSel = t.value; renderView(false); return; }
   if (t.id === 'progressExercise') { ui.progressExercise = t.value; renderView(false); return; }
   if (t.id === 'measureWeek') { ui.measureWeek = +t.value; renderView(false); return; }
   if (t.dataset.m) {

@@ -196,7 +196,11 @@ h1, h2, h3, h4, p { margin: 0; }
   display: grid; place-items: center; font-weight: 700; font-size: 14px;
   background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, var(--grad-primary) border-box;
   border: 2px solid transparent;
+  position: relative; flex-shrink: 0; color: var(--text); transition: transform .2s, box-shadow .2s;
 }
+.avatar::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }   /* größere Tippfläche */
+.avatar:active { transform: scale(.94); }
+.avatar.active { box-shadow: 0 0 0 4px rgba(124,108,255,.3); }
 .timer-pill {
   display: none; align-items: center; gap: 8px;
   padding: 9px 14px; border-radius: 99px;
@@ -966,7 +970,7 @@ button, a, .hm-cell { -webkit-tap-highlight-color: transparent; }
   .modal-foot .btn { flex: 1 1 auto; }
 
   .bottom-nav {
-    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
     position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 30;
     padding: 6px; border-radius: 22px;
     background: rgba(16,18,26,.88); border: 1px solid var(--border-strong);
@@ -1184,7 +1188,11 @@ h1, h2, h3, h4, p { margin: 0; }
   display: grid; place-items: center; font-weight: 700; font-size: 14px;
   background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, var(--grad-primary) border-box;
   border: 2px solid transparent;
+  position: relative; flex-shrink: 0; color: var(--text); transition: transform .2s, box-shadow .2s;
 }
+.avatar::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }   /* größere Tippfläche */
+.avatar:active { transform: scale(.94); }
+.avatar.active { box-shadow: 0 0 0 4px rgba(255,107,26,.3); }
 .timer-pill {
   display: none; align-items: center; gap: 8px;
   padding: 9px 14px; border-radius: 99px;
@@ -1954,7 +1962,7 @@ button, a, .hm-cell { -webkit-tap-highlight-color: transparent; }
   .modal-foot .btn { flex: 1 1 auto; }
 
   .bottom-nav {
-    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
     position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 30;
     padding: 6px; border-radius: 22px;
     background: rgba(255,255,255,.94); border: 1px solid var(--border-strong);
@@ -2091,7 +2099,7 @@ button, a, .hm-cell { -webkit-tap-highlight-color: transparent; }
         <button class="timer-pill" id="timerPill" data-route="timer" aria-label="Zum Pausentimer">
           <span class="pulse"></span><span data-timer-text>00:00</span>
         </button>
-        <div class="avatar" id="avatar" title="Profil"></div>
+        <button class="avatar" id="avatar" data-route="settings" title="Einstellungen" aria-label="Einstellungen öffnen"></button>
       </div>
     </header>
     <section id="view" class="view" aria-live="polite"></section>
@@ -3119,8 +3127,9 @@ const ROUTES = {
   habits:    { title: 'Gewohnheiten',  icon: 'habit',    short: 'Habits',  render: viewHabits },
   progress:  { title: 'Fortschritt',   icon: 'chart',    short: 'Stats',   render: viewProgress },
   timer:     { title: 'Pausentimer',   icon: 'timer',    short: 'Timer',   render: viewTimer },
-  settings:  { title: 'Einstellungen', icon: 'sliders',  short: 'Setup',   render: viewSettings }
+  settings:  { title: 'Einstellungen', icon: 'sliders',  short: 'Setup',   render: viewSettings, menu: false }   // über das M oben rechts
 };
+const MENU = Object.entries(ROUTES).filter(([, v]) => v.menu !== false);
 
 const ui = {
   route: 'dashboard',
@@ -4280,9 +4289,12 @@ function renderChrome() {
 
   const t = todayDay();
   const todayBadge = t && isWorkout(t) && !isDayDone(t) ? '<span class="nav-badge">1</span>' : '';
-  $('#sideNav').innerHTML = `<div class="nav-label">Menü</div>` + Object.entries(ROUTES).map(([k, v]) =>
+  $('#sideNav').innerHTML = `<div class="nav-label">Menü</div>` + MENU.map(([k, v]) =>
     `<a href="#${k}" class="nav-item ${k === ui.route ? 'active' : ''}" data-route="${k}" ${k === ui.route ? 'aria-current="page"' : ''}>${icon(v.icon)}<span>${v.title}</span>${k === 'today' ? todayBadge : ''}</a>`).join('');
-  $('#bottomNav').innerHTML = Object.entries(ROUTES).map(([k, v]) =>
+  const avatar = $('#avatar'), inSettings = ui.route === 'settings';
+  avatar.classList.toggle('active', inSettings);
+  if (inSettings) avatar.setAttribute('aria-current', 'page'); else avatar.removeAttribute('aria-current');
+  $('#bottomNav').innerHTML = MENU.map(([k, v]) =>
     `<a href="#${k}" class="bn-item ${k === ui.route ? 'active' : ''}" data-route="${k}">${icon(v.icon)}<span>${v.short}</span></a>`).join('');
 
   if (PLAN.length) {

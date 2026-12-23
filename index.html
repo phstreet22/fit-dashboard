@@ -966,7 +966,7 @@ button, a, .hm-cell { -webkit-tap-highlight-color: transparent; }
   .modal-foot .btn { flex: 1 1 auto; }
 
   .bottom-nav {
-    display: grid; grid-template-columns: repeat(6, 1fr);
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
     position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 30;
     padding: 6px; border-radius: 22px;
     background: rgba(16,18,26,.88); border: 1px solid var(--border-strong);
@@ -980,6 +980,45 @@ button, a, .hm-cell { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 400px) {
   .span-3 { grid-column: span 12; }
   .day-grid { grid-template-columns: 1fr; }
+}
+
+/* Habit-Tracker */
+.habit-nav { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.habit-nav .icon-btn:disabled { opacity: .3; pointer-events: none; }
+.habit-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.habit-day { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 2px 8px; border-radius: 13px; border: 1px solid var(--border); background: rgba(255,255,255,.03); }
+.habit-day small { font-size: 11px; color: var(--muted); font-weight: 600; }
+.habit-day strong { font-size: 16px; }
+.habit-day i { width: 60%; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--success) var(--p), rgba(255,255,255,.1) var(--p)); }
+.habit-day.now strong { color: var(--primary-2); }
+.habit-day.full { background: rgba(47,227,154,.1); }
+.habit-day.on { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(124,108,255,.22); }
+.habit-day:disabled { opacity: .35; cursor: default; }
+.habit-list { display: flex; flex-direction: column; gap: 10px; margin: 18px 0; }
+.habit-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 12px 14px; border-radius: 15px; border: 1px solid transparent; background: rgba(255,255,255,.03); text-align: left; }
+.habit-row .input { flex: 1; min-width: 0; }
+.habit-toggle.is-done { background: rgba(47,227,154,.1); }
+.habit-main { display: flex; flex-direction: column; min-width: 0; }
+.habit-main strong { font-size: 15.5px; font-weight: 650; overflow-wrap: anywhere; }
+.habit-main span { font-size: 12.5px; color: var(--muted); }
+.habit-form { display: flex; gap: 10px; }
+.habit-form .input { flex: 1; min-width: 0; }
+.habit-ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.habit-idea { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 8px 13px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,.04); font-size: 13.5px; font-weight: 600; text-align: left; }
+.habit-idea .i { color: var(--primary-2); }
+.habit-hists { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 24px; }
+.habit-hist-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 9px; font-size: 14px; }
+.habit-hist-head strong { overflow-wrap: anywhere; min-width: 0; }
+.habit-hist-head span { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.habit-cells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.habit-cells b { font-size: 10.5px; font-weight: 600; color: var(--muted); text-align: center; }
+.habit-cells i { height: 22px; border-radius: 6px; background: rgba(255,255,255,.08); }
+.habit-cells i.ok { background: var(--success); }
+.habit-cells i.off { background: rgba(255,255,255,.025); }
+.habit-cells i.now { box-shadow: 0 0 0 2px var(--primary); }
+@media (max-width: 720px) {
+  .habit-week { gap: 5px; }
+  .habit-form { flex-direction: column; }
 }
 </style>
 <!-- HELL-STIL START (automatisch erzeugt mit Werkzeuge/hell_stil_aktualisieren.js – nicht von Hand ändern) -->
@@ -1915,7 +1954,7 @@ button, a, .hm-cell { -webkit-tap-highlight-color: transparent; }
   .modal-foot .btn { flex: 1 1 auto; }
 
   .bottom-nav {
-    display: grid; grid-template-columns: repeat(6, 1fr);
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
     position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 30;
     padding: 6px; border-radius: 22px;
     background: rgba(255,255,255,.94); border: 1px solid var(--border-strong);
@@ -1929,6 +1968,45 @@ button, a, .hm-cell { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 400px) {
   .span-3 { grid-column: span 12; }
   .day-grid { grid-template-columns: 1fr; }
+}
+
+/* Habit-Tracker */
+.habit-nav { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.habit-nav .icon-btn:disabled { opacity: .3; pointer-events: none; }
+.habit-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.habit-day { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 2px 8px; border-radius: 13px; border: 1px solid var(--border); background: rgba(110,60,20,0.033); }
+.habit-day small { font-size: 11px; color: var(--muted); font-weight: 600; }
+.habit-day strong { font-size: 16px; }
+.habit-day i { width: 60%; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--success) var(--p), rgba(110,60,20,0.110) var(--p)); }
+.habit-day.now strong { color: var(--primary-2); }
+.habit-day.full { background: rgba(47,158,68,.1); }
+.habit-day.on { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(255,107,26,.22); }
+.habit-day:disabled { opacity: .35; cursor: default; }
+.habit-list { display: flex; flex-direction: column; gap: 10px; margin: 18px 0; }
+.habit-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 12px 14px; border-radius: 15px; border: 1px solid transparent; background: rgba(110,60,20,0.033); text-align: left; }
+.habit-row .input { flex: 1; min-width: 0; }
+.habit-toggle.is-done { background: rgba(47,158,68,.1); }
+.habit-main { display: flex; flex-direction: column; min-width: 0; }
+.habit-main strong { font-size: 15.5px; font-weight: 650; overflow-wrap: anywhere; }
+.habit-main span { font-size: 12.5px; color: var(--muted); }
+.habit-form { display: flex; gap: 10px; }
+.habit-form .input { flex: 1; min-width: 0; }
+.habit-ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.habit-idea { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 8px 13px; border-radius: 12px; border: 1px solid var(--border); background: rgba(110,60,20,0.044); font-size: 13.5px; font-weight: 600; text-align: left; }
+.habit-idea .i { color: var(--primary-2); }
+.habit-hists { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 24px; }
+.habit-hist-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 9px; font-size: 14px; }
+.habit-hist-head strong { overflow-wrap: anywhere; min-width: 0; }
+.habit-hist-head span { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.habit-cells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.habit-cells b { font-size: 10.5px; font-weight: 600; color: var(--muted); text-align: center; }
+.habit-cells i { height: 22px; border-radius: 6px; background: rgba(110,60,20,0.088); }
+.habit-cells i.ok { background: var(--success); }
+.habit-cells i.off { background: rgba(110,60,20,0.028); }
+.habit-cells i.now { box-shadow: 0 0 0 2px var(--primary); }
+@media (max-width: 720px) {
+  .habit-week { gap: 5px; }
+  .habit-form { flex-direction: column; }
 }
 
 /* ===== HELLER STIL: Weiß · Orange · Gelb · Rot ===== */
@@ -2406,6 +2484,7 @@ const ICONS = {
   trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
   timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2h5"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
+  habit: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="m8 12.3 2.8 2.8L16.2 9.5"/>',
   flame: '<path d="M12 22c4 0 7-2.8 7-7 0-4.5-3.5-6.5-4.5-11-2 1.6-3.2 3.8-3 6.4C10.4 9.6 9.5 8.4 9.3 6.6 6.6 8.6 5 11.6 5 15c0 4.2 3 7 7 7z"/>',
   dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
   play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/>',
@@ -2489,6 +2568,7 @@ function freshState() {
     settings: { sound: true, weights: {} },   // weights: { [Übungsname]: { weight, bodyweight } }
     measure: {},     // { [Wochenindex]: { weight } } (ältere Einträge können noch waist/hip enthalten)
     tests: {},       // { [Testwoche]: { chair, floor, plank, run, goblet } }
+    habits: { list: [], days: {} },   // Habit-Tracker: Gewohnheiten + Haken pro Kalendertag
     meta: {}
   };
 }
@@ -2500,7 +2580,8 @@ function loadState() {
     const base = freshState();
     const obj = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
     return { ...base, ...s, days: obj(s.days), exercises: obj(s.exercises), measure: obj(s.measure), tests: obj(s.tests),
-      settings: { ...base.settings, ...obj(s.settings), weights: obj(s.settings?.weights) }, meta: obj(s.meta) };
+      settings: { ...base.settings, ...obj(s.settings), weights: obj(s.settings?.weights) }, meta: obj(s.meta),
+      habits: { list: Array.isArray(s.habits?.list) ? s.habits.list.filter(h => h && h.id && h.name && h.created) : [], days: obj(s.habits?.days) } };
   } catch (err) {
     console.warn('Gespeicherte Daten konnten nicht gelesen werden.', err);
     return freshState();
@@ -2913,12 +2994,129 @@ function confetti() {
 
 
 /* =======================================================================
+   HABIT-TRACKER
+   state.habits = { list: [{ id, name, created, archived }], days: { 'JJJJ-MM-TT': { [id]: 1 } } }
+   ======================================================================= */
+const HABIT_IDEAS = ['Tägliche Runde (30 Min gehen)', 'Beweglichkeits-Routine (10 Min)', 'Genug Wasser trinken', 'Gemüse oder Salat essen', 'Rechtzeitig schlafen gehen'];
+const activeHabits = () => state.habits.list.filter(h => !h.archived);
+const habitDone = (date, id) => !!state.habits.days[toISO(date)]?.[id];
+const habitDate = () => ui.habitDate ? parseISO(ui.habitDate) : TODAY;
+
+function addHabit(name) {
+  name = String(name || '').trim().slice(0, 60);
+  if (!name) return false;
+  const same = state.habits.list.find(h => h.name.toLowerCase() === name.toLowerCase());
+  if (same && !same.archived) { toast('Diese Gewohnheit gibt es schon'); return false; }
+  if (same) same.archived = false;   // wieder aufgenommen: alte Haken bleiben erhalten
+  else state.habits.list.push({ id: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, created: toISO(TODAY) });
+  save();
+  return true;
+}
+function toggleHabit(id, date) {
+  const key = toISO(date), day = (state.habits.days[key] ||= {});
+  if (day[id]) delete day[id]; else day[id] = 1;
+  if (!Object.keys(day).length) delete state.habits.days[key];
+  save();
+}
+// Erster Tag, ab dem gezählt wird: Anlegedatum oder ein früher nachgetragener Haken
+function habitStart(h) {
+  let first = h.created;
+  for (const k in state.habits.days) if (k < first && state.habits.days[k][h.id]) first = k;
+  return parseISO(first);
+}
+function habitStats(h) {
+  let d = habitDone(TODAY, h.id) ? TODAY : addDays(TODAY, -1), streak = 0;
+  while (habitDone(d, h.id)) { streak++; d = addDays(d, -1); }
+  // letzte 4 Wochen; der heutige Tag zählt erst, wenn er abgehakt ist
+  const start = habitStart(h), from = cmpDay(start, addDays(TODAY, -27)) > 0 ? start : addDays(TODAY, -27);
+  let days = 0, done = 0;
+  for (let x = from; cmpDay(x, TODAY) <= 0; x = addDays(x, 1)) {
+    const ok = habitDone(x, h.id);
+    if (cmpDay(x, TODAY) === 0 && !ok) continue;
+    days++; if (ok) done++;
+  }
+  return { streak, days, done };
+}
+
+function habitAddCard(first) {
+  const have = new Set(activeHabits().map(h => h.name.toLowerCase()));
+  const ideas = HABIT_IDEAS.filter(n => !have.has(n.toLowerCase()));
+  return `<section class="card span-12">
+    <div class="card-head"><div><div class="card-title">${icon('plus')} ${first ? 'Deine erste Gewohnheit' : 'Gewohnheit hinzufügen'}</div>
+    <div class="card-sub">${first ? 'Was möchtest du jeden Tag tun? Schreib es selbst auf oder tippe einen Vorschlag an.' : 'Selbst eintragen oder einen Vorschlag antippen.'}</div></div></div>
+    <form class="habit-form" data-habit-form>
+      <input class="input" name="habit" maxlength="60" autocomplete="off" placeholder="z. B. Dehnen" aria-label="Name der neuen Gewohnheit">
+      <button class="btn btn-primary" type="submit">Hinzufügen</button>
+    </form>
+    ${ideas.length ? `<div class="habit-ideas">${ideas.map(n => `<button class="habit-idea" data-action="habit-idea" data-name="${esc(n)}">${icon('plus', 'i-sm')}${esc(n)}</button>`).join('')}</div>` : ''}
+  </section>`;
+}
+
+function viewHabits() {
+  const list = activeHabits();
+  if (!list.length) return `<div class="grid">${habitAddCard(true)}</div>`;
+  const sel = habitDate(), mon = mondayOf(sel), isToday = cmpDay(sel, TODAY) === 0;
+  const count = d => list.filter(h => habitDone(d, h.id)).length;
+  const n = count(sel);
+
+  const strip = WEEKDAYS.map((wd, i) => {
+    const d = addDays(mon, i), c = count(d), future = cmpDay(d, TODAY) > 0;
+    return `<button class="habit-day ${cmpDay(d, sel) === 0 ? 'on' : ''} ${cmpDay(d, TODAY) === 0 ? 'now' : ''} ${c === list.length ? 'full' : ''}" data-action="habit-day" data-date="${toISO(d)}" ${future ? 'disabled' : ''}
+      aria-label="${wd}, ${fmtDate(d)}: ${c} von ${list.length} erledigt"><small>${wd.slice(0, 2)}</small><strong>${d.getDate()}</strong><i style="--p:${pct(c / list.length)}%"></i></button>`;
+  }).join('');
+
+  const rows = list.map(h => {
+    if (ui.habitEdit) return `<div class="habit-row">
+      <input class="input" data-habit-name="${h.id}" value="${esc(h.name)}" maxlength="60" autocomplete="off" aria-label="Name der Gewohnheit">
+      <button class="icon-btn" data-action="habit-remove" data-id="${h.id}" aria-label="${esc(h.name)} entfernen">${icon('trash', 'i-sm')}</button></div>`;
+    const ok = habitDone(sel, h.id), s = habitStats(h);
+    return `<button class="habit-row habit-toggle ${ok ? 'is-done' : ''}" data-action="habit-toggle" data-id="${h.id}" aria-pressed="${ok}">
+      <span class="check ${ok ? 'checked' : ''}">${ok ? icon('check') : ''}</span>
+      <span class="habit-main"><strong>${esc(h.name)}</strong>${s.streak > 1 ? `<span>${s.streak} Tage in Folge</span>` : ''}</span></button>`;
+  }).join('');
+
+  const first = addDays(mondayOf(TODAY), -21);
+  const history = list.map(h => {
+    const s = habitStats(h), start = habitStart(h);
+    const cells = Array.from({ length: 28 }, (_, i) => {
+      const d = addDays(first, i), ok = habitDone(d, h.id);
+      const cls = ok ? 'ok' : cmpDay(d, TODAY) > 0 || cmpDay(d, start) < 0 ? 'off' : '';
+      return `<i class="${cls} ${cmpDay(d, TODAY) === 0 ? 'now' : ''}" title="${fmtDate(d)}${ok ? ' erledigt' : ''}"></i>`;
+    }).join('');
+    return `<div class="habit-hist"><div class="habit-hist-head"><strong>${esc(h.name)}</strong><span>${s.days ? `${s.done} von ${plural(s.days, 'Tag', 'Tagen')}` : 'startet heute'}</span></div>
+      <div class="habit-cells" aria-hidden="true">${WEEKDAYS.map(w => `<b>${w.slice(0, 2)}</b>`).join('')}${cells}</div></div>`;
+  }).join('');
+
+  return `<div class="grid">
+    <section class="card span-12">
+      <div class="card-head habit-head">
+        <div><div class="card-title">${icon('habit')} ${isToday ? 'Heute' : fmtDate(sel, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+        <div class="card-sub">${n === list.length ? 'Alles erledigt – super gemacht!' : `${n} von ${list.length} erledigt`}</div></div>
+        <div class="habit-nav">
+          ${isToday ? '' : '<button class="btn btn-ghost" data-action="habit-today">Heute</button>'}
+          <button class="icon-btn" data-action="habit-week" data-dir="-1" aria-label="Vorige Woche">${icon('left', 'i-sm')}</button>
+          <button class="icon-btn" data-action="habit-week" data-dir="1" aria-label="Nächste Woche" ${cmpDay(addDays(mon, 7), TODAY) > 0 ? 'disabled' : ''}>${icon('right', 'i-sm')}</button>
+        </div>
+      </div>
+      <div class="habit-week">${strip}</div>
+      <div class="habit-list">${rows}</div>
+      <button class="btn btn-ghost" data-action="habit-edit">${ui.habitEdit ? 'Fertig' : 'Gewohnheiten bearbeiten'}</button>
+    </section>
+    ${ui.habitEdit ? habitAddCard(false) : `<section class="card span-12">
+      <div class="card-head"><div><div class="card-title">${icon('calendar')} Letzte 4 Wochen</div><div class="card-sub">Jedes Kästchen ist ein Tag. Der heutige zählt erst, wenn du ihn abhakst.</div></div></div>
+      <div class="habit-hists">${history}</div>
+    </section>`}
+  </div>`;
+}
+
+/* =======================================================================
    3.9 VIEWS
    ======================================================================= */
 const ROUTES = {
   dashboard: { title: 'Übersicht',     icon: 'home',     short: 'Start',   render: viewDashboard },
   today:     { title: 'Heute',         icon: 'zap',      short: 'Heute',   render: viewToday },
   plan:      { title: 'Trainingsplan', icon: 'calendar', short: 'Plan',    render: viewPlan },
+  habits:    { title: 'Gewohnheiten',  icon: 'habit',    short: 'Habits',  render: viewHabits },
   progress:  { title: 'Fortschritt',   icon: 'chart',    short: 'Stats',   render: viewProgress },
   timer:     { title: 'Pausentimer',   icon: 'timer',    short: 'Timer',   render: viewTimer },
   settings:  { title: 'Einstellungen', icon: 'sliders',  short: 'Setup',   render: viewSettings }
@@ -3814,6 +4012,23 @@ function refresh() {
 }
 
 const ACTIONS = {
+  'habit-toggle': el => { toggleHabit(el.dataset.id, habitDate()); renderView(false); },
+  'habit-day': el => { ui.habitDate = el.dataset.date; renderView(false); },
+  'habit-today': () => { ui.habitDate = null; renderView(false); },
+  'habit-week': el => {
+    const d = addDays(habitDate(), 7 * +el.dataset.dir);
+    ui.habitDate = cmpDay(d, TODAY) >= 0 ? null : toISO(d);
+    renderView(false);
+  },
+  'habit-edit': () => { ui.habitEdit = !ui.habitEdit; renderView(false); },
+  'habit-idea': el => { if (addHabit(el.dataset.name)) renderView(false); },
+  'habit-remove': el => {
+    const h = state.habits.list.find(x => x.id === el.dataset.id);
+    if (!h || !confirm(`„${h.name}“ aus der Liste entfernen? Die bisherigen Haken bleiben gespeichert.`)) return;
+    h.archived = true;
+    if (!activeHabits().length) ui.habitEdit = false;
+    save(); renderView(false);
+  },
   'set-theme': el => { applyTheme(el.dataset.theme); renderView(false); },
   'open-day': el => openModal(el.dataset.day),
   'close-modal': () => closeModal(),
@@ -3922,6 +4137,7 @@ const ACTIONS = {
     const fresh = freshState();
     fresh.meta = { seeded: true, autoStart: state.meta.autoStart };
     fresh.settings = state.settings;
+    fresh.habits = state.habits;   // Gewohnheiten gehören nicht zum Trainingsfortschritt
     state = fresh; saveNow(); location.reload();
   },
   'load-demo': () => {
@@ -3964,8 +4180,25 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"][data-action]')) { e.preventDefault(); e.target.click(); }
 });
 
+document.addEventListener('submit', e => {
+  if (!e.target.matches('[data-habit-form]')) return;
+  e.preventDefault();
+  const input = e.target.elements.habit;
+  if (addHabit(input.value)) renderView(false); else input.focus();
+});
+// Bleibt die App über Mitternacht offen, beim Zurückkehren auf den neuen Tag wechseln
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || PLAN_CONFIG.debugToday || ui.focus || cmpDay(new Date(), TODAY) === 0) return;
+  saveNow(); location.reload();
+});
+
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset.habitName) {
+    const h = state.habits.list.find(x => x.id === t.dataset.habitName), v = t.value.trim();
+    if (h && v) { h.name = v; save(); } else if (h) t.value = h.name;
+    return;
+  }
   if (t.id === 'progressExercise') { ui.progressExercise = t.value; renderView(false); return; }
   if (t.id === 'measureWeek') { ui.measureWeek = +t.value; renderView(false); return; }
   if (t.dataset.m) {
@@ -4018,6 +4251,7 @@ window.addEventListener('hashchange', () => {
   const r = location.hash.slice(1);
   ui.route = ROUTES[r] ? r : 'dashboard';
   if (ui.focus) closeFocus();
+  ui.habitDate = null; ui.habitEdit = false;
   renderView(true);
   window.scrollTo(0, 0);
 });

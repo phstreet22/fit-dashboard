@@ -2119,7 +2119,7 @@ function buildPlan() {
     squatBank: 'Füße schulterbreit, Gesäß nach hinten zur Bank absenken, kurz antippen (nicht absitzen), aufstehen. Knie zeigen in Richtung Fußspitzen.',
     goblet: 'Wie die Kniebeuge zur Bank, eine Kurzhantel senkrecht vor der Brust halten, Ellbogen zeigen nach unten.',
     hip: 'Oberer Rücken an der Längsseite der Bank, Füße aufgestellt. Gewicht auf dem Becken (bei Langhantel ein Polster drunter). Becken hochdrücken, oben 1 s Po anspannen. Kinn leicht zur Brust.',
-    row: 'Eine Hand und ein Knie auf der Bank, Rücken gerade. Hantel zur Hüfte ziehen, Schulterblatt nach hinten-unten. Wiederholungen pro Seite.',
+    row: 'Griff an der unteren Rolle einhängen, aufrecht hinsetzen, Füße abstützen, Knie leicht gebeugt. Griff zum Bauchnabel ziehen, Ellbogen eng am Körper, Schulterblätter nach hinten-unten zusammen. Langsam zurück, ohne Schwung. Schultern weg von den Ohren, Nacken lang und locker.',
     step: 'Ganze Fußsohle auf die Stufe, über das vordere Bein hochdrücken, kontrolliert absteigen. Wiederholungen pro Seite. Bei Bedarf an der Wand festhalten.',
     pallof: 'Seitlich zum Kabelturm (oder Band) stehen, Griff vor der Brust. Arme gerade nach vorne drücken, 2 s halten, zurück. Der Rumpf darf sich nicht verdrehen. Wiederholungen pro Seite.',
     rdl: 'Hanteln vor den Oberschenkeln, Knie leicht gebeugt. Gesäß nach hinten schieben, Hanteln eng an den Beinen bis knapp unter die Knie führen, Rücken bleibt gerade. Hochkommen durch Po-Anspannung.',
@@ -2178,7 +2178,7 @@ function buildPlan() {
       exercises = [
         { key: 'squat', name: ['Kniebeuge zur Bank', 'Goblet Squat zur Bank', 'Goblet Squat (Bank tiefer)', 'Goblet Squat frei'][p], ...base, ...(p === 0 ? BW : W('squat', '6–8 kg')), notes: p === 0 ? D.squatBank : D.goblet },
         { key: 'hip', name: p < 2 ? 'Hip Thrust an der Hantelbank' : 'Hip Thrust mit Langhantel', ...base, ...(p < 2 ? W('hip-db', '8–10 kg') : W('hip-bb', 'Langhantel leicht beginnen')), notes: (p === 0 ? 'Erst mit Körpergewicht, dann mit Kurzhantel. ' : '') + D.hip },
-        { key: 'row', name: 'Einarmiges Rudern an der Bank', ...base, ...W('row', '6–8 kg'), suffix: 'je Seite', notes: D.row },
+        { key: 'row', name: 'Kabelrudern im Sitzen', ...base, ...W('row-cable', '10–15 kg'), notes: D.row },
         { key: 'step', name: ['Step-up (niedrige Stufe, 15–20 cm)', 'Step-up mit Kurzhanteln', 'Step-up (höhere Stufe, 25–30 cm)', 'Step-up mit Kurzhanteln (höhere Stufe)'][p], ...base, ...(p % 2 === 0 ? BW : W('step', '2 × 3 kg')), suffix: 'je Seite', notes: D.step },
         { key: 'pallof', name: 'Pallof Press (Kabel oder Band)', sets: cs, reps: cr, rest: 45, rpe: null, ...W('pallof', 'leicht'), suffix: 'je Seite', notes: D.pallof },
         { key: 'stand', name: `Aufstehen-Training · Stufe ${standStage(w)}`, sets: 1, reps: 5, rest: 0, rpe: null, fixed: true, display: '3–5 Wdh.',
@@ -2571,7 +2571,7 @@ const EXERCISE_NAMES = [...new Set(Object.values(EX_BY_ID).map(e => e.name))];
    Ohne Eintrag gilt das zuletzt eingetragene Gewicht derselben Übung (wkey), sonst nur der Vorschlag aus dem Plan. */
 const WEIGHT_KEYS = [
   { key: 'squat', label: 'Goblet Squat' }, { key: 'hip-db', label: 'Hip Thrust (Kurzhantel)' }, { key: 'hip-bb', label: 'Hip Thrust (Langhantel)' },
-  { key: 'row', label: 'Einarmiges Rudern' }, { key: 'step', label: 'Step-up mit Kurzhanteln', perHand: true }, { key: 'pallof', label: 'Pallof Press' },
+  { key: 'row-cable', label: 'Kabelrudern' }, { key: 'step', label: 'Step-up mit Kurzhanteln', perHand: true }, { key: 'pallof', label: 'Pallof Press' },
   { key: 'rdl-db', label: 'Rumänisches Kreuzheben (Kurzhanteln)', perHand: true }, { key: 'rdl-bb', label: 'Rumänisches Kreuzheben (Langhantel)' },
   { key: 'bench', label: 'Brustpresse', perHand: true }, { key: 'lat', label: 'Latzug' }, { key: 'face', label: 'Face Pull' }, { key: 'farmer', label: "Farmer's Walk", perHand: true }
 ];
